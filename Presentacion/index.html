@@ -15,7 +15,9 @@
 
   Diseño: guinda IPN (#75003e) y azul ESCOM (#006699), tomados de los logos. Tipografías Montserrat
   (títulos), Noto Sans (texto), STIX Two Math (fórmulas) y Source Code Pro, copiadas en media/fonts.
-  La portada, los separadores y el cierre dibujan la regla 30 desde una célula (<svg class="ca">).
+  La portada, los separadores y el cierre dibujan un autómata celular elemental desde una célula
+  centrada (<svg class="ca">), con una regla distinta en cada uno: portada 30, separadores 90, 150,
+  54, 182 y 118, cierre 94.
   Los separadores (<section class="slide divider">) se llenan solos con el número y nombre de su
   sección; el encabezado de cada diapositiva (número y sección) también lo agrega el script.
 
@@ -558,7 +560,7 @@
     </div>
     <div class="fecha">Diciembre, 2026</div>
   </div>
-  <div class="der"><svg class="ca" data-cell="20" data-start="0.62"></svg></div>
+  <div class="der"><svg class="ca" data-rule="30" data-cell="20"></svg></div>
   <aside class="notes">
     <p class="t">⏱ 0:00 → 0:10</p>
     <p class="g">Hola, mi nombre es Erick Yesi Ángeles López y vengo a presentarles el Trabajo Terminal 2026-114: "Simulación de sistemas complejos mediante autómatas celulares neuronales".</p>
@@ -1428,7 +1430,7 @@
 </section>
 
 <section class="slide cierre" data-section="Referencias">
-  <div class="ca-wrap"><svg class="ca" data-cell="22" data-start="0.5" data-alpha="0.16"></svg></div>
+  <div class="ca-wrap"><svg class="ca" data-rule="94" data-cell="22" data-alpha="0.16"></svg></div>
   <div class="contenido">
     <div class="grande">¡Gracias!</div>
     <div class="pq">Preguntas y comentarios</div>
@@ -1916,13 +1918,13 @@
   });
 
   // Separadores: número y nombre de la sección, mapa de secciones y patrón de autómata celular
-  const reglasSep = [30, 90, 30, 90, 30];
+  const reglasSep = [90, 150, 54, 182, 118];   // una regla distinta por separador (portada 30, cierre 94)
   slides.filter(sl => sl.classList.contains('divider')).forEach((sl, n) => {
     const sec = sl.dataset.section;
     const actual = secciones.findIndex(s => s.nombre === sec);
     const ca = document.createElement('div');
     ca.className = 'ca-wrap';
-    ca.innerHTML = `<svg class="ca" data-rule="${reglasSep[n % reglasSep.length]}" data-cell="22" data-start="0.5" data-alpha="0.17"></svg>`;
+    ca.innerHTML = `<svg class="ca" data-rule="${reglasSep[n % reglasSep.length]}" data-cell="22" data-alpha="0.17"></svg>`;
     const c = document.createElement('div');
     c.className = 'contenido';
     c.innerHTML = `<div class="num">${numSec(sec)}</div><h2>${sec}</h2>`;
@@ -1940,26 +1942,28 @@
   });
 
   // Autómata celular elemental desde una sola célula (data-rule, 30 por omisión) en cada <svg class="ca">.
+  // La célula inicial queda centrada en el panel y la evolución se calcula en una fila sin bordes
+  // periódicos (más ancha que lo visible), así que el crecimiento triangular no se enrolla.
   // Se dibuja con rectángulos para que se vea nítido a cualquier escala y en el PDF.
   deck.querySelectorAll('svg.ca').forEach(svg => {
     const W = +svg.dataset.w || (svg.closest('.portada') ? 640 : 760), H = 1080;
     const regla = +svg.dataset.rule || 30;
     const cell = +svg.dataset.cell || 20, gap = Math.max(2, Math.round(cell * 0.16));
     const alpha = +svg.dataset.alpha || 0.2;
-    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-    let fila = new Array(cols).fill(0);
-    fila[Math.floor(cols * (+svg.dataset.start || 0.5))] = 1;
+    const rows = Math.ceil(H / cell);
+    const media = Math.ceil(W / 2 / cell) + 1, cols = 2 * media + 1;   // columnas visibles, la central en W/2
+    const x0 = W / 2 - (cell - gap) / 2 - media * cell;
+    const pad = rows + 1, n = cols + 2 * pad;
+    let fila = new Array(n).fill(0);
+    fila[pad + media] = 1;
     let out = '';
     for (let y = 0; y < rows; y++) {
       const a = (alpha * (0.3 + 0.7 * y / rows)).toFixed(3);
       for (let x = 0; x < cols; x++) {
-        if (fila[x]) out += `<rect x="${x * cell}" y="${y * cell}" width="${cell - gap}" height="${cell - gap}" rx="2" fill="#fff" fill-opacity="${a}"/>`;
+        if (fila[pad + x]) out += `<rect x="${(x0 + x * cell).toFixed(1)}" y="${y * cell}" width="${cell - gap}" height="${cell - gap}" rx="2" fill="#fff" fill-opacity="${a}"/>`;
       }
-      const sig = new Array(cols);
-      for (let x = 0; x < cols; x++) {
-        const v = fila[(x - 1 + cols) % cols] << 2 | fila[x] << 1 | fila[(x + 1) % cols];
-        sig[x] = (regla >> v) & 1;
-      }
+      const sig = new Array(n).fill(0);
+      for (let x = 1; x < n - 1; x++) sig[x] = (regla >> (fila[x - 1] << 2 | fila[x] << 1 | fila[x + 1])) & 1;
       fila = sig;
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
