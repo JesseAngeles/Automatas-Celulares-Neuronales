@@ -16,7 +16,7 @@ const perfil = path.join(homedir(), 'Downloads', '.pdf_tmp_firefox');  // flatpa
 const puerto = 9333;
 
 // Fracción de la duración del cuadro que se usa; los demás videos usan el último cuadro
-const CUADRO = { gol_aleatoria: 0.5, flame_plot_1: 0.5, flame_plot_2: 0.5, flame_centro: 0.35, sevir_mejor: 0.5 };
+const CUADRO = { simulador_interfaz: 0.81, gol_aleatoria: 0.5, flame_plot_1: 0.5, flame_plot_2: 0.5, flame_centro: 0.35, sevir_mejor: 0.5 };
 
 function cuadro(nombre) {
   const src = path.join(deck, 'media/videos', nombre + '.webm');

@@ -21,7 +21,8 @@ while read -r destino origen; do
 		-c:v libvpx-vp9 -crf 24 -b:v 0 -row-mt 1 -deadline good -cpu-used 4 \
 		-pix_fmt yuv420p -an "$salida" && echo "listo      $salida"
 done <<'EOF'
-gol_nave                       Entregables/Animation/GameOfLife/nave_comparacion.mp4
+simulador_interfaz             Entregables/VideoSimulador/simulador_interfaz.mp4
+gol_nave                      Entregables/Animation/GameOfLife/nave_comparacion.mp4
 gol_aleatoria                  Entregables/Animation/GameOfLife/aleatoria_comparacion.mp4
 sandpile_dos_generadores       Entregables/Animation/Sandpile/dos_generadores_abierta_comparacion.mp4
 sandpile_periodica             Entregables/Animation/Sandpile/un_generador_periodica_comparacion.mp4
