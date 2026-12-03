@@ -17,7 +17,7 @@
   (títulos), Noto Sans (texto), STIX Two Math (fórmulas) y Source Code Pro, copiadas en media/fonts.
   La portada, los separadores y el cierre dibujan un autómata celular elemental desde una célula
   centrada (<svg class="ca">), con una regla distinta en cada uno: portada 30, separadores 90, 150,
-  54, 182 y 118, cierre 94.
+  54, 182 y 118, separador de sistemas naturales 22 (data-titulo y data-rule), cierre 94.
   Los separadores (<section class="slide divider">) se llenan solos con el número y nombre de su
   sección; el encabezado de cada diapositiva (número y sección) también lo agrega el script.
 
@@ -467,6 +467,8 @@
   .slide.divider, .slide.cierre { background: var(--guinda); color: #fff; padding: 0 110px; justify-content: center; overflow: hidden; }
   .divider .contenido, .cierre .contenido { position: relative; z-index: 1; }
   .divider .num { font: 700 220px/0.9 var(--display); color: rgba(255,255,255,.16); letter-spacing: -.02em; }
+  .divider .sub { margin-top: 44px; font: 600 30px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .divider .sub + h2 { margin-top: 10px; }
   .divider h2 { margin: 18px 0 0; font: 700 84px/1.08 var(--display); color: #fff; max-width: 1100px; }
   .divider .mapa {
     position: absolute; left: 110px; right: 110px; bottom: 64px; z-index: 1;
@@ -1034,6 +1036,11 @@
     <p class="g">Con esta configuración base pasamos a evaluar tres sistemas naturales: la propagación del fuego, el movimiento de tormentas y el crecimiento de mohos mucilaginosos.</p>
     <p class="muted">Los números del diagrama siguen el orden del guion; el diagrama va en el orden del cálculo (vecindad → entrada → capas → salida).</p>
   </aside>
+</section>
+
+<!-- Separador interno: sistemas naturales (mismo diseño que los separadores, regla propia) -->
+<section class="slide divider" data-section="Experimentos" data-titulo="Sistemas naturales" data-rule="22">
+  <aside class="notes"><p class="muted">Separador: de los comportamientos conocidos a los sistemas naturales (FLAME 3, SEVIR y <i>Physarum polycephalum</i>).</p></aside>
 </section>
 
 <!-- FLAME 3 -->
@@ -1919,15 +1926,21 @@
 
   // Separadores: número y nombre de la sección, mapa de secciones y patrón de autómata celular
   const reglasSep = [90, 150, 54, 182, 118];   // una regla distinta por separador (portada 30, cierre 94)
-  slides.filter(sl => sl.classList.contains('divider')).forEach((sl, n) => {
+  // Un separador con data-titulo (separador dentro de una sección) muestra ese título bajo el nombre de
+  // la sección y usa su propia data-rule, sin recorrer la lista de reglas de los demás.
+  let nSep = 0;
+  slides.filter(sl => sl.classList.contains('divider')).forEach(sl => {
     const sec = sl.dataset.section;
     const actual = secciones.findIndex(s => s.nombre === sec);
     const ca = document.createElement('div');
     ca.className = 'ca-wrap';
-    ca.innerHTML = `<svg class="ca" data-rule="${reglasSep[n % reglasSep.length]}" data-cell="22" data-alpha="0.17"></svg>`;
+    const inicio = sl.dataset.start ? ` data-start="${sl.dataset.start}"` : '';
+    ca.innerHTML = `<svg class="ca" data-rule="${sl.dataset.rule || reglasSep[nSep++ % reglasSep.length]}"${inicio} data-cell="22" data-alpha="0.17"></svg>`;
     const c = document.createElement('div');
     c.className = 'contenido';
-    c.innerHTML = `<div class="num">${numSec(sec)}</div><h2>${sec}</h2>`;
+    c.innerHTML = sl.dataset.titulo
+      ? `<div class="num">${numSec(sec)}</div><div class="sub">${sec}</div><h2>${sl.dataset.titulo}</h2>`
+      : `<div class="num">${numSec(sec)}</div><h2>${sec}</h2>`;
     const mapa = document.createElement('ol');
     mapa.className = 'mapa';
     secciones.forEach((s, j) => {
@@ -1942,7 +1955,8 @@
   });
 
   // Autómata celular elemental desde una sola célula (data-rule, 30 por omisión) en cada <svg class="ca">.
-  // La célula inicial queda centrada en el panel y la evolución se calcula en una fila sin bordes
+  // La célula inicial queda centrada en el panel (o en la fracción data-start del ancho, para reglas
+  // que solo crecen hacia un lado, como la 110) y la evolución se calcula en una fila sin bordes
   // periódicos (más ancha que lo visible), así que el crecimiento triangular no se enrolla.
   // Se dibuja con rectángulos para que se vea nítido a cualquier escala y en el PDF.
   deck.querySelectorAll('svg.ca').forEach(svg => {
@@ -1955,7 +1969,7 @@
     const x0 = W / 2 - (cell - gap) / 2 - media * cell;
     const pad = rows + 1, n = cols + 2 * pad;
     let fila = new Array(n).fill(0);
-    fila[pad + media] = 1;
+    fila[pad + Math.round((cols - 1) * (svg.dataset.start ? +svg.dataset.start : 0.5))] = 1;
     let out = '';
     for (let y = 0; y < rows; y++) {
       const a = (alpha * (0.3 + 0.7 * y / rows)).toFixed(3);
