@@ -103,6 +103,8 @@ Las simulaciones con múltiples hormigas deben tener una regla adicional que def
 
 Esta discrepancia se origina porque no existe una definición formal de cuál debe ser el comportamiento de múltiples hormigas en el mismo espacio, pues la idea fue concebida para una única hormiga.
 
+% Salto de página: el título quedaba al final de la hoja con solo dos renglones; con él el reporte llega a 275 hojas
+\newpage
 \subsection{Crecimiento de estados}
 
 Para finalizar, se explora el crecimiento del número de estados. La hormiga de Langton se generaliza a $n$ colores mediante una cadena de instrucciones, donde la letra en la posición $i$ indica el giro sobre una célula de color $i$ (R a la derecha, L a la izquierda), y la célula pasa al color $(i+1) \bmod n$. Con $n$ colores y cuatro direcciones, el autómata celular requiere $n + 4n = 5n$ estados, por lo que de 2 a 10 colores se pasa de 10 a 50 estados.

@@ -46,7 +46,12 @@
 	{\fontsize{14}{17}\selectfont \textit{Director:}}\\[0.4cm]
 	{\fontsize{14}{17}\selectfont \textbf{Dr. Juárez Martínez Genaro}}%
 	{\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
-	\footnote[2]{ORCID: \href{https://orcid.org/0000-0003-2601-4876}{0000-0003-2601-4876}}}
+	\footnote[2]{ORCID: \href{https://orcid.org/0000-0003-2601-4876}{0000-0003-2601-4876}}}%
+	% Firma del director, sacada de la portada impresa que firmó: solo en la copia firmada (\signedcovertrue en
+	% main.tex) y si existe la imagen. La caja no tiene alto ni ancho, así que la portada queda igual con firma y sin ella
+	\ifsignedcover\IfFileExists{img/componentes/director_signature.png}{\\\makebox[0pt]{%
+		\raisebox{\dimexpr-\height+6pt\relax}[0pt][0pt]{%
+		\includegraphics[width=2.8cm]{img/componentes/director_signature.png}}}}{}\fi
 
 	\vfill
 

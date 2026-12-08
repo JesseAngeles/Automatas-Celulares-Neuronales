@@ -9,14 +9,17 @@
 
 \begin{document}
 	\bstctlcite{IEEEexample:BSTcontrol}
-	% Portada principal
+	% Portada principal con la firma del director
+	\signedcovertrue
 	\input{MarcoTextual/portada1.tex}
+	\signedcoverfalse
 	\input{MarcoTextual/portada2.tex}
 	\thispagestyle{empty}
 	
 	% Formatos institucionales: \hojaFormato está en el preámbulo
 	\hojaFormato{1}{54.2 46.6 51.6 93.1}{MarcoTextual/CartaResponsiva.pdf}
 	\input{MarcoTextual/advertencia.tex}
+	% Dedicatoria y agradecimientos en la misma hoja
 	\input{MarcoTextual/dedicatoria.tex}
 	\input{MarcoTextual/agradecimientos.tex}
 	% Carta de autorización de difusión: hoja 1 digital, hoja 2 escaneada con la firma
